@@ -1,8 +1,12 @@
 import React from 'react';
 import {
+  ArrowDown,
+  ArrowLeft,
   ArrowRight,
+  ArrowUp,
   Box,
   ChevronDown,
+  ChevronUp,
   Code2,
   Compass,
   Cpu,
@@ -24,6 +28,7 @@ export function WorldHud({
   activeZone = 0,
   exploreMode = false,
   onExitExplore,
+  onExploreMove,
   onSelectZone,
   selectedTimelineId,
   onSelectTimeline,
@@ -33,15 +38,85 @@ export function WorldHud({
   onSelectProject,
 }) {
   if (exploreMode) {
+    const bindTouchMove = (dir) => ({
+      onPointerDown: (e) => {
+        e.preventDefault();
+        onExploreMove?.(dir, true);
+      },
+      onPointerUp: () => onExploreMove?.(dir, false),
+      onPointerLeave: () => onExploreMove?.(dir, false),
+      onPointerCancel: () => onExploreMove?.(dir, false),
+    });
+
     return (
       <div className="explore-hud">
+        <div className="explore-touch-pad" aria-label="Touch Exploration Controls">
+          <div className="explore-touch-pad__dpad">
+            <button
+              type="button"
+              className="explore-touch-btn explore-touch-btn--up"
+              aria-label="Move forward"
+              {...bindTouchMove('forward')}
+            >
+              <ArrowUp size={16} />
+            </button>
+            <button
+              type="button"
+              className="explore-touch-btn explore-touch-btn--left"
+              aria-label="Move left"
+              {...bindTouchMove('left')}
+            >
+              <ArrowLeft size={16} />
+            </button>
+            <button
+              type="button"
+              className="explore-touch-btn explore-touch-btn--right"
+              aria-label="Move right"
+              {...bindTouchMove('right')}
+            >
+              <ArrowRight size={16} />
+            </button>
+            <button
+              type="button"
+              className="explore-touch-btn explore-touch-btn--down"
+              aria-label="Move backward"
+              {...bindTouchMove('backward')}
+            >
+              <ArrowDown size={16} />
+            </button>
+          </div>
+          <div className="explore-touch-pad__vert">
+            <button
+              type="button"
+              className="explore-touch-btn"
+              aria-label="Ascend"
+              {...bindTouchMove('up')}
+            >
+              <ChevronUp size={16} />
+            </button>
+            <button
+              type="button"
+              className="explore-touch-btn"
+              aria-label="Descend"
+              {...bindTouchMove('down')}
+            >
+              <ChevronDown size={16} />
+            </button>
+          </div>
+        </div>
+
         <GlassCard className="explore-hud__bar">
           <div className="explore-hud__controls font-mono">
             <Compass size={15} className="explore-hud__icon" />
-            <span>FREE EXPLORATION: WASD / Arrows to move · Space / C up &amp; down · Drag to look</span>
+            <span className="explore-hud__desktop-hint">
+              FREE EXPLORATION: WASD / Arrows to move · Space / C up &amp; down · Drag to look
+            </span>
+            <span className="explore-hud__mobile-hint">
+              EXPLORE MODE: Drag 3D space to look · Use pads to move
+            </span>
           </div>
           <Button variant="secondary" onClick={onExitExplore}>
-            <span>Return to Guided Mode (ESC)</span>
+            <span>Return to Guided Mode</span>
           </Button>
         </GlassCard>
       </div>

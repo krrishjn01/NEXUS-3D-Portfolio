@@ -11,11 +11,11 @@ function createSeededRandom(seed) {
   };
 }
 
-export function AmbientParticles({ reducedMotion = false }) {
+export function AmbientParticles({ reducedMotion = false, isMobile = false }) {
   const starfieldRef = useRef(null);
 
   const starPositions = useMemo(() => {
-    const count = 130;
+    const count = isMobile ? 75 : 130;
     const positions = new Float32Array(count * 3);
     const rand = createSeededRandom(42);
 
@@ -30,7 +30,7 @@ export function AmbientParticles({ reducedMotion = false }) {
     }
 
     return positions;
-  }, []);
+  }, [isMobile]);
 
   useFrame((_, delta) => {
     if (reducedMotion || !starfieldRef.current) return;
@@ -42,11 +42,11 @@ export function AmbientParticles({ reducedMotion = false }) {
     <group>
       {/* Subtle near-core floating particles */}
       <Sparkles
-        count={34}
+        count={isMobile ? 16 : 34}
         scale={5}
-        size={1.6}
+        size={isMobile ? 1.35 : 1.6}
         speed={reducedMotion ? 0 : 0.25}
-        opacity={0.52}
+        opacity={isMobile ? 0.38 : 0.52}
         color="#22d3ee"
       />
 

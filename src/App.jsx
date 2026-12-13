@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Navbar } from './components/layout/Navbar';
 import { WorldCanvas } from './components/world/WorldCanvas';
 import { WorldHud } from './components/hud/WorldHud';
@@ -27,6 +27,19 @@ function App() {
     portfolioData.skills.categories[0].id
   );
 
+  const exploreInputRef = useRef({
+    forward: false,
+    backward: false,
+    left: false,
+    right: false,
+    up: false,
+    down: false,
+  });
+
+  const handleExploreMove = useCallback((dir, active) => {
+    exploreInputRef.current[dir] = active;
+  }, []);
+
   const handleSelectProject = (projectId) => {
     setExploreMode(false);
     if (activeZone !== 3) {
@@ -40,6 +53,7 @@ function App() {
       <WorldCanvas
         activeZone={activeZone}
         exploreMode={exploreMode}
+        exploreInputRef={exploreInputRef}
         selectedTimelineId={selectedTimelineId}
         onSelectTimeline={setSelectedTimelineId}
         selectedCategoryId={selectedCategoryId}
@@ -61,6 +75,7 @@ function App() {
           activeZone={activeZone}
           exploreMode={exploreMode}
           onExitExplore={() => setExploreMode(false)}
+          onExploreMove={handleExploreMove}
           onSelectZone={goToZone}
           selectedTimelineId={selectedTimelineId}
           onSelectTimeline={setSelectedTimelineId}

@@ -1383,3 +1383,311 @@
 .explore-hud__icon {
   color: var(--accent-cyan);
 }
+
+/* =========================================================
+   Mobile & iOS Safari Dedicated Responsive Layout
+   (Desktop >= 768px remains completely untouched)
+   ========================================================= */
+
+.explore-touch-pad {
+  display: none;
+}
+
+.explore-hud__mobile-hint {
+  display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) and (max-width: 920px) {
+  .explore-hud {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+  }
+
+  .explore-touch-pad {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .explore-touch-pad__dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 40px);
+    gap: 4px;
+    pointer-events: auto;
+  }
+
+  .explore-touch-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(5, 7, 14, 0.75);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: pointer;
+  }
+
+  .explore-touch-btn:active {
+    border-color: var(--accent-cyan);
+    background: rgba(34, 211, 238, 0.2);
+  }
+
+  .explore-touch-btn--up { grid-column: 2; grid-row: 1; }
+  .explore-touch-btn--left { grid-column: 1; grid-row: 2; }
+  .explore-touch-btn--right { grid-column: 3; grid-row: 2; }
+  .explore-touch-btn--down { grid-column: 2; grid-row: 3; }
+
+  .explore-touch-pad__vert {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .explore-hud__desktop-hint {
+    display: none;
+  }
+
+  .explore-hud__mobile-hint {
+    display: inline;
+  }
+}
+
+@media (max-width: 767px) {
+  .world-shell {
+    height: 100svh;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .navbar-wrapper {
+    top: max(0.6rem, env(safe-area-inset-top));
+    padding-inline: 0.75rem;
+  }
+
+  .navbar {
+    height: 52px;
+    padding-inline: 0.85rem;
+  }
+
+  .navbar__brand-name {
+    font-size: 0.9rem;
+  }
+
+  .navbar__mobile-menu {
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .world-overlay {
+    padding: calc(env(safe-area-inset-top) + 4.4rem) 0.75rem calc(env(safe-area-inset-bottom) + 4.25rem);
+    align-items: flex-end;
+  }
+
+  .world-hud {
+    max-width: 100%;
+  }
+
+  /* Destination 01: Arrival Nexus */
+  .world-hud--arrival {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8.75rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+
+  .world-hud__arrival-card {
+    max-width: 100%;
+    padding: 1.05rem 1.1rem;
+    border-radius: var(--radius-md);
+    background: rgba(5, 7, 14, 0.74);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .world-hud__arrival-card .hero__eyebrow {
+    font-size: 0.68rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .world-hud__headline {
+    font-size: clamp(1.6rem, 6.8vw, 2.15rem);
+    margin-bottom: 0.55rem;
+  }
+
+  .world-hud__role-pill {
+    font-size: 0.7rem;
+    padding: 0.25rem 0.65rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .world-hud__tagline {
+    font-size: 0.94rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .world-hud__subheadline {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+  }
+
+  .world-hud__actions {
+    gap: 0.55rem;
+  }
+
+  .world-hud__actions .btn {
+    padding: 0.62rem 0.95rem;
+    font-size: 0.82rem;
+    flex: 1 1 auto;
+  }
+
+  .world-hud__scroll-indicator {
+    margin-top: 0.85rem;
+    font-size: 0.66rem;
+  }
+
+  /* Destination 02: Identity Archive */
+  .world-hud--split {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8.75rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    gap: 0.85rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .world-hud__panel {
+    padding: 1.05rem 1.1rem;
+  }
+
+  .world-hud__waypoint-title {
+    font-size: 1.22rem;
+  }
+
+  .world-hud__panel-text {
+    font-size: 0.88rem;
+  }
+
+  .identity-highlights {
+    gap: 0.55rem;
+    margin-top: 0.75rem;
+  }
+
+  .identity-highlight-item {
+    padding: 0.55rem 0.65rem;
+  }
+
+  .identity-highlight-value {
+    font-size: 0.82rem;
+  }
+
+  /* Destination 03 & 04: Tech Matrix & Project Dimension */
+  .world-hud--compact {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8.75rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+  }
+
+  .timeline-tab {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.62rem;
+  }
+
+  .project-modal-backdrop {
+    align-items: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: max(1rem, env(safe-area-inset-top)) 0.75rem max(1.25rem, env(safe-area-inset-bottom));
+  }
+
+  .project-modal {
+    padding: 1.25rem;
+    margin-block: auto;
+  }
+
+  .project-modal__actions .btn {
+    flex: 1 1 auto;
+    font-size: 0.84rem;
+  }
+
+  /* Destination 05: Signal Beacon & Contact Form */
+  .world-hud--contact {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 8.75rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    pointer-events: auto;
+    padding-bottom: 0.35rem;
+  }
+
+  .contact-hud-grid {
+    gap: 0.85rem;
+  }
+
+  .contact-hud-card {
+    padding: 1.05rem 1.1rem;
+  }
+
+  .contact__email-row {
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .contact__email-link {
+    font-size: 0.84rem;
+    word-break: break-all;
+  }
+
+  /* Bottom Zone Rail */
+  .zone-rail {
+    bottom: max(0.65rem, env(safe-area-inset-bottom));
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-pill);
+    background: rgba(5, 7, 14, 0.76);
+    border: 1px solid var(--border-subtle);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+@media (max-width: 390px) {
+  .identity-highlights {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Landscape mobile viewports */
+@media (max-height: 540px) and (max-width: 920px) {
+  .world-overlay {
+    padding-top: calc(env(safe-area-inset-top) + 4rem);
+    padding-bottom: calc(env(safe-area-inset-bottom) + 3.75rem);
+  }
+
+  .world-hud--arrival,
+  .world-hud--split,
+  .world-hud--compact,
+  .world-hud--contact {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 7.75rem);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    pointer-events: auto;
+  }
+}

@@ -6,7 +6,7 @@ import { QuantumCore } from '../../canvas/QuantumCore';
 const CABLE_ANGLES = [0.4, 1.1, 2.0, 2.7, 3.6, 4.4, 5.2];
 const HOLO_SCREEN_ANGLES = [-0.65, -0.22, 0.22, 0.65];
 
-export function ArrivalZone({ reducedMotion = false, onEnterWorld }) {
+export function ArrivalZone({ reducedMotion = false, isMobile = false, onEnterWorld }) {
   const [hovered, setHovered] = useState(false);
   const emitterRingRef = useRef(null);
   const outerRingRef = useRef(null);
@@ -40,7 +40,8 @@ export function ArrivalZone({ reducedMotion = false, onEnterWorld }) {
     <group position={[0, 0, 0]}>
       {/* Central QuantumCore centerpiece */}
       <group
-        position={[0, 0.42, 0]}
+        position={[0, isMobile ? 0.55 : 0.42, 0]}
+        scale={isMobile ? 0.82 : 1}
         onPointerOver={(e) => {
           e.stopPropagation();
           setHovered(true);

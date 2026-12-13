@@ -1,4 +1,4 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { AmbientParticles } from '../canvas/AmbientParticles';
@@ -80,6 +80,7 @@ function WorldLighting() {
 export function WorldCanvas({
   activeZone = 0,
   exploreMode = false,
+  exploreInputRef,
   selectedTimelineId,
   onSelectTimeline,
   selectedCategoryId,
@@ -89,14 +90,29 @@ export function WorldCanvas({
   onEnterWorld,
 }) {
   const reducedMotion = usePrefersReducedMotion();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const handleChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   return (
-    <div className="world-canvas-container" aria-hidden="true">
+    <div
+      className="world-canvas-container"
+      style={{ touchAction: exploreMode ? 'none' : 'pan-y' }}
+      aria-hidden="true"
+    >
       <Suspense fallback={<div className="world-canvas-fallback" />}>
         <Canvas
           shadows="soft"
-          dpr={[1, 1.5]}
-          camera={{ position: [0, 0.85, 6.2], fov: 44, near: 0.1, far: 170 }}
+          dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+          camera={{ position: [0, 0.85, 6.2], fov: isMobile ? 50 : 44, near: 0.1, far: 170 }}
           gl={{
             antialias: true,
             powerPreference: 'high-performance',
@@ -109,13 +125,18 @@ export function WorldCanvas({
           <CameraRig
             activeZone={activeZone}
             exploreMode={exploreMode}
+            exploreInputRef={exploreInputRef}
             selectedProjectId={selectedProjectId}
             reducedMotion={reducedMotion}
           />
           <WorldEnvironment reducedMotion={reducedMotion} />
 
           {/* Destination 01: Arrival Nexus */}
-          <ArrivalZone reducedMotion={reducedMotion} onEnterWorld={onEnterWorld} />
+          <ArrivalZone
+            reducedMotion={reducedMotion}
+            isMobile={isMobile}
+            onEnterWorld={onEnterWorld}
+          />
 
           {/* Destination 02: Identity Archive */}
           <IdentityZone
@@ -142,12 +163,12 @@ export function WorldCanvas({
           <ContactZone isActive={activeZone === 4} reducedMotion={reducedMotion} />
 
           {/* Persistent starfield & floating particles along the curved world */}
-          <AmbientParticles reducedMotion={reducedMotion} />
+          <AmbientParticles reducedMotion={reducedMotion} isMobile={isMobile} />
           <group position={[0, 0, -40]}>
-            <AmbientParticles reducedMotion={reducedMotion} />
+            <AmbientParticles reducedMotion={reducedMotion} isMobile={isMobile} />
           </group>
           <group position={[0, 0, -76]}>
-            <AmbientParticles reducedMotion={reducedMotion} />
+            <AmbientParticles reducedMotion={reducedMotion} isMobile={isMobile} />
           </group>
         </Canvas>
       </Suspense>

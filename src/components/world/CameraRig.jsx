@@ -13,9 +13,19 @@ const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
 const _euler = new THREE.Euler(0, 0, 0, 'YXZ');
 
+// Mobile-only framing offsets so 3D centerpieces sit cleanly in the upper portrait viewport
+const MOBILE_ZONE_OFFSETS = [
+  { pos: [0, 0.45, 2.7], look: [0, -0.55, 0] }, // 0: Arrival Nexus
+  { pos: [0, 0.25, 2.8], look: [0, -0.35, 0] }, // 1: Identity Archive
+  { pos: [0, 0.35, 3.6], look: [0, -0.45, 0] }, // 2: Tech Matrix
+  { pos: [0, 0.3, 3.8], look: [0, -0.4, 0] }, // 3: Project Dimension
+  { pos: [0, 0.3, 2.8], look: [0, -0.35, 0] }, // 4: Signal Beacon
+];
+
 export function CameraRig({
   activeZone = 0,
   exploreMode = false,
+  exploreInputRef,
   selectedProjectId = null,
   reducedMotion = false,
 }) {
@@ -118,10 +128,10 @@ export function CameraRig({
     if (!reducedMotion || exploreMode) return;
 
     const { camera } = getThree();
-    const zPullback = isCompactViewport ? 1.8 : 0;
 
     if (selectedProjectId && PROJECT_PORTAL_VIEWS[selectedProjectId]) {
       const portalView = PROJECT_PORTAL_VIEWS[selectedProjectId];
+      const zPullback = isCompactViewport ? 2.4 : 0;
       camera.position.set(
         portalView.cameraPos[0],
         portalView.cameraPos[1],
@@ -133,12 +143,20 @@ export function CameraRig({
     }
 
     const zone = WORLD_ZONES[activeZone] ?? WORLD_ZONES[0];
+    const mobileOffset = isCompactViewport
+      ? MOBILE_ZONE_OFFSETS[activeZone] ?? MOBILE_ZONE_OFFSETS[0]
+      : { pos: [0, 0, 0], look: [0, 0, 0] };
+
     camera.position.set(
-      zone.cameraPos[0],
-      zone.cameraPos[1],
-      zone.cameraPos[2] + zPullback
+      zone.cameraPos[0] + mobileOffset.pos[0],
+      zone.cameraPos[1] + mobileOffset.pos[1],
+      zone.cameraPos[2] + mobileOffset.pos[2]
     );
-    currentLookAt.current.set(...zone.lookAt);
+    currentLookAt.current.set(
+      zone.lookAt[0] + mobileOffset.look[0],
+      zone.lookAt[1] + mobileOffset.look[1],
+      zone.lookAt[2] + mobileOffset.look[2]
+    );
     camera.lookAt(currentLookAt.current);
   }, [activeZone, exploreMode, getThree, isCompactViewport, reducedMotion, selectedProjectId]);
 
@@ -146,7 +164,7 @@ export function CameraRig({
     const dt = Math.min(delta, 0.05);
     const cam = state.camera;
 
-    // Free Exploration Mode movement
+    // Free Exploration Mode movement (keyboard + mobile touch D-pad)
     if (exploreMode) {
       const moveSpeed = 7.5 * dt;
       _euler.set(explorePitch.current, exploreYaw.current, 0, 'YXZ');
@@ -158,12 +176,26 @@ export function CameraRig({
       _right.crossVectors(_forward, cam.up).normalize();
 
       const keys = keysPressed.current;
-      if (keys.has('KeyW') || keys.has('ArrowUp')) cam.position.addScaledVector(_forward, moveSpeed);
-      if (keys.has('KeyS') || keys.has('ArrowDown')) cam.position.addScaledVector(_forward, -moveSpeed);
-      if (keys.has('KeyD') || keys.has('ArrowRight')) cam.position.addScaledVector(_right, moveSpeed);
-      if (keys.has('KeyA') || keys.has('ArrowLeft')) cam.position.addScaledVector(_right, -moveSpeed);
-      if (keys.has('Space') || keys.has('KeyE')) cam.position.y += moveSpeed * 0.7;
-      if (keys.has('KeyC') || keys.has('KeyQ')) cam.position.y -= moveSpeed * 0.7;
+      const touch = exploreInputRef?.current;
+
+      if (keys.has('KeyW') || keys.has('ArrowUp') || touch?.forward) {
+        cam.position.addScaledVector(_forward, moveSpeed);
+      }
+      if (keys.has('KeyS') || keys.has('ArrowDown') || touch?.backward) {
+        cam.position.addScaledVector(_forward, -moveSpeed);
+      }
+      if (keys.has('KeyD') || keys.has('ArrowRight') || touch?.right) {
+        cam.position.addScaledVector(_right, moveSpeed);
+      }
+      if (keys.has('KeyA') || keys.has('ArrowLeft') || touch?.left) {
+        cam.position.addScaledVector(_right, -moveSpeed);
+      }
+      if (keys.has('Space') || keys.has('KeyE') || touch?.up) {
+        cam.position.y += moveSpeed * 0.7;
+      }
+      if (keys.has('KeyC') || keys.has('KeyQ') || touch?.down) {
+        cam.position.y -= moveSpeed * 0.7;
+      }
 
       cam.position.x = THREE.MathUtils.clamp(cam.position.x, EXPLORE_BOUNDS.minX, EXPLORE_BOUNDS.maxX);
       cam.position.y = THREE.MathUtils.clamp(cam.position.y, EXPLORE_BOUNDS.minY, EXPLORE_BOUNDS.maxY);
@@ -173,13 +205,12 @@ export function CameraRig({
 
     if (reducedMotion) return;
 
-    const zPullback = isCompactViewport ? 1.8 : 0;
-
     // Project Portal Zoom-In Focus
     if (selectedProjectId && PROJECT_PORTAL_VIEWS[selectedProjectId]) {
       const portalView = PROJECT_PORTAL_VIEWS[selectedProjectId];
-      const parallaxX = state.pointer.x * 0.16;
-      const parallaxY = state.pointer.y * 0.1;
+      const zPullback = isCompactViewport ? 2.4 : 0;
+      const parallaxX = isCompactViewport ? 0 : state.pointer.x * 0.16;
+      const parallaxY = isCompactViewport ? 0 : state.pointer.y * 0.1;
 
       cam.position.x = THREE.MathUtils.damp(cam.position.x, portalView.cameraPos[0] + parallaxX, 4.2, dt);
       cam.position.y = THREE.MathUtils.damp(cam.position.y, portalView.cameraPos[1] + parallaxY, 4.2, dt);
@@ -201,16 +232,50 @@ export function CameraRig({
     posCurve.getPointAt(clampedT, _curvePos);
     lookCurve.getPointAt(clampedT, _curveLook);
 
-    const parallaxX = state.pointer.x * 0.32;
-    const parallaxY = state.pointer.y * 0.18;
+    const mobileOffset = isCompactViewport
+      ? MOBILE_ZONE_OFFSETS[activeZone] ?? MOBILE_ZONE_OFFSETS[0]
+      : { pos: [0, 0, 0], look: [0, 0, 0] };
 
-    cam.position.x = THREE.MathUtils.damp(cam.position.x, _curvePos.x + parallaxX, 4.2, dt);
-    cam.position.y = THREE.MathUtils.damp(cam.position.y, _curvePos.y + parallaxY, 4.2, dt);
-    cam.position.z = THREE.MathUtils.damp(cam.position.z, _curvePos.z + zPullback, 4.2, dt);
+    const parallaxX = isCompactViewport ? 0 : state.pointer.x * 0.32;
+    const parallaxY = isCompactViewport ? 0 : state.pointer.y * 0.18;
 
-    currentLookAt.current.x = THREE.MathUtils.damp(currentLookAt.current.x, _curveLook.x + parallaxX * 0.25, 4.8, dt);
-    currentLookAt.current.y = THREE.MathUtils.damp(currentLookAt.current.y, _curveLook.y + parallaxY * 0.15, 4.8, dt);
-    currentLookAt.current.z = THREE.MathUtils.damp(currentLookAt.current.z, _curveLook.z, 4.8, dt);
+    cam.position.x = THREE.MathUtils.damp(
+      cam.position.x,
+      _curvePos.x + mobileOffset.pos[0] + parallaxX,
+      4.2,
+      dt
+    );
+    cam.position.y = THREE.MathUtils.damp(
+      cam.position.y,
+      _curvePos.y + mobileOffset.pos[1] + parallaxY,
+      4.2,
+      dt
+    );
+    cam.position.z = THREE.MathUtils.damp(
+      cam.position.z,
+      _curvePos.z + mobileOffset.pos[2],
+      4.2,
+      dt
+    );
+
+    currentLookAt.current.x = THREE.MathUtils.damp(
+      currentLookAt.current.x,
+      _curveLook.x + mobileOffset.look[0] + parallaxX * 0.25,
+      4.8,
+      dt
+    );
+    currentLookAt.current.y = THREE.MathUtils.damp(
+      currentLookAt.current.y,
+      _curveLook.y + mobileOffset.look[1] + parallaxY * 0.15,
+      4.8,
+      dt
+    );
+    currentLookAt.current.z = THREE.MathUtils.damp(
+      currentLookAt.current.z,
+      _curveLook.z + mobileOffset.look[2],
+      4.8,
+      dt
+    );
 
     cam.lookAt(currentLookAt.current);
   });

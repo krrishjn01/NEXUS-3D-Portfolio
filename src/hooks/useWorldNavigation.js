@@ -99,6 +99,15 @@ export function useWorldNavigation() {
 
     const handleTouchStart = (event) => {
       if (exploreMode || selectedProjectId) return;
+      const target = event.target;
+      if (
+        target?.closest?.(
+          '.world-hud__panel, .world-hud__arrival-card, .contact-hud-card, .project-modal, .navbar-wrapper, .zone-rail, .explore-hud, input, textarea, select, button, a'
+        )
+      ) {
+        touchStartYRef.current = null;
+        return;
+      }
       if (event.touches.length === 1) {
         touchStartYRef.current = event.touches[0].clientY;
       }
